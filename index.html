@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StatLab — Interactive Data Science & Statistics Simulation Platform</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #121826;
+    --surface-2: #182032;
+    --border: #253047;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --accent-3: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --border: #d8e1ee;
+    --text: #0f172a;
+    --muted: #55657d;
+    --accent: #0284c7;
+    --accent-2: #7c3aed;
+    --accent-3: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 12px; color: var(--muted); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button.btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.primary {
+    background: var(--accent);
+    color: #04101c;
+    border-color: var(--accent);
+  }
+  [data-theme="light"] button.btn.primary { color: #ffffff; }
+
+  main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 22px 24px 44px;
+  }
+
+  .module { display: none; }
+  .module.active { display: block; }
+
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .module-header h2 { font-size: 21px; font-weight: 700; }
+  .module-header p { color: var(--muted); font-size: 13.5px; max-width: 780px; }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .grid-layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .control-group { margin-bottom: 14px; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .mono { font-family: var(--font-mono); color: var(--accent); }
+
+  select, input[type="range"] { width: 100%; }
+  select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .stat-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-card .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat-card .v { font-size: 15px; font-weight: 700; font-family: var(--font-mono); margin-top: 2px; }
+
+  .canvas-stack { display: flex; flex-direction: column; gap: 14px; }
+  .canvas-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .canvas-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 10px;
+    background: var(--surface-2);
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    place-items: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 660px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 8px; }
+  .modal p, .modal li { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+  .modal ul { padding-left: 18px; }
+  .modal strong { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">Sλ</div>
+    <div>
+      <h1>StatLab Simulator</h1>
+      <p>Interactive Statistics &amp; Machine Learning Workbench (Option 3)</p>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Simulation Modules">
+    <button class="nav-tab active" data-tab="clt">01 · Central Limit Theorem</button>
+    <button class="nav-tab" data-tab="gd">02 · Gradient Descent Race</button>
+    <button class="nav-tab" data-tab="cluster">03 · K-Means vs. DBSCAN</button>
+  </nav>
+
+  <div class="header-actions">
+    <button class="btn" id="aboutBtn">Project Guide</button>
+    <button class="btn" id="themeBtn">Toggle Theme</button>
+  </div>
+</header>
+
+<main>
+  <!-- MODULE 1: CLT -->
+  <section id="clt" class="module active">
+    <div class="module-header">
+      <div>
+        <h2>Central Limit Theorem &amp; Sampling Distribution</h2>
+        <p>Sample repeatedly from standard or hand-drawn parent distributions and inspect how the sampling distribution of $ar{X}_n$ converges toward $\mathcal{N}(\mu, \sigma^2/n)$.</p>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <aside class="panel">
+        <h3>Population &amp; Sampling Controls</h3>
+        <div class="control-group">
+          <div class="control-label"><span>Parent Distribution</span></div>
+          <select id="cltDist">
+            <option value="uniform">Uniform [0, 1]</option>
+            <option value="skewed">Right-Skewed (Exponential-like)</option>
+            <option value="bimodal">Bimodal Mixture</option>
+            <option value="normal">Normal N(0.5, 0.15²)</option>
+            <option value="custom">Custom (Draw on Top Canvas)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Sample Size (n)</span><span class="mono" id="cltNVal">25</span></div>
+          <input type="range" id="cltN" min="1" max="100" value="25" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Batch Speed (samples/frame)</span><span class="mono" id="cltSpeedVal">8</span></div>
+          <input type="range" id="cltSpeed" min="1" max="40" value="8" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="cltPlayBtn">Run Sampling</button>
+          <button class="btn" id="cltStepBtn">+1 Sample</button>
+          <button class="btn" id="cltResetBtn">Reset</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card"><div class="k">Samples Drawn</div><div class="v" id="cltCount">0</div></div>
+          <div class="stat-card"><div class="k">Pop Mean (μ)</div><div class="v" id="cltPopMean">0.500</div></div>
+          <div class="stat-card"><div class="k">Sample Mean</div><div class="v" id="cltSampMean">—</div></div>
+          <div class="stat-card"><div class="k">Theory SE (σ/√n)</div><div class="v" id="cltTheorySE">0.058</div></div>
+        </div>
+      </aside>
+
+      <div class="canvas-stack">
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Parent Population Density f(x) — Click/Drag when "Custom" is selected</span>
+            <span class="mono" id="cltPopStdLabel">σ = 0.289</span>
+          </div>
+          <canvas id="cltPopCanvas" height="190"></canvas>
+        </div>
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Sampling Distribution of Sample Mean X̄_n</span>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Empirical X̄</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>CLT Normal Curve</span>
+            </div>
+          </div>
+          <canvas id="cltSampCanvas" height="240"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: GRADIENT DESCENT -->
+  <section id="gd" class="module">
+    <div class="module-header">
+      <div>
+        <h2>Gradient Descent Optimizer Race</h2>
+        <p>Click on the loss contour map to set starting parameters $(w_1, w_2)$ and compare optimization trajectories across four loss surfaces.</p>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <aside class="panel">
+        <h3>Landscape &amp; Hyperparameters</h3>
+        <div class="control-group">
+          <div class="control-label"><span>Loss Surface</span></div>
+          <select id="gdSurface">
+            <option value="bowl">Isotropic Convex Bowl</option>
+            <option value="ravine">Ill-Conditioned Ravine</option>
+            <option value="rosenbrock">Rosenbrock Banana Valley</option>
+            <option value="himmelblau">Non-Convex Multi-Minima</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Learning Rate (α)</span><span class="mono" id="gdLrVal">0.025</span></div>
+          <input type="range" id="gdLr" min="0.002" max="0.08" step="0.002" value="0.025" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Momentum (β₁)</span><span class="mono" id="gdMomVal">0.85</span></div>
+          <input type="range" id="gdMom" min="0.0" max="0.98" step="0.01" value="0.85" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="gdRunBtn">Start Race</button>
+          <button class="btn" id="gdStepBtn">Step</button>
+          <button class="btn" id="gdResetBtn">Reset</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card"><div class="k">Iteration</div><div class="v" id="gdIter">0</div></div>
+          <div class="stat-card"><div class="k">Adam Loss</div><div class="v" id="gdAdamLoss">—</div></div>
+          <div class="stat-card"><div class="k">SGD Loss</div><div class="v" id="gdSgdLoss">—</div></div>
+        </div>
+      </aside>
+
+      <div class="canvas-stack">
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>2D Contour &amp; Trajectory Map (Click anywhere to re-seed start point)</span>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#f87171"></span>SGD</span>
+              <span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>Momentum</span>
+              <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>RMSProp</span>
+              <span class="legend-item"><span class="swatch" style="background:#34d399"></span>Adam</span>
+            </div>
+          </div>
+          <canvas id="gdContourCanvas" height="320"></canvas>
+        </div>
+        <div class="canvas-box">
+          <div class="canvas-title"><span>Loss Convergence Over Iterations</span><span class="mono" id="gdStartCoord">Start: (1.50, 1.50)</span></div>
+          <canvas id="gdLossCanvas" height="165"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: CLUSTERING -->
+  <section id="cluster" class="module">
+    <div class="module-header">
+      <div>
+        <h2>K-Means vs. DBSCAN Clustering Explorer</h2>
+        <p>Inspect centroid Voronoi partitions alongside density-reachable clusters. Click the canvas to add custom data points.</p>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <aside class="panel">
+        <h3>Dataset &amp; Algorithm Parameters</h3>
+        <div class="control-group">
+          <div class="control-label"><span>Synthetic Dataset</span></div>
+          <select id="clDataset">
+            <option value="blobs">Gaussian Blobs (k=3)</option>
+            <option value="moons">Two Interleaving Moons</option>
+            <option value="circles">Concentric Rings</option>
+            <option value="aniso">Anisotropic Stretched</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>K-Means Clusters (K)</span><span class="mono" id="clKVal">3</span></div>
+          <input type="range" id="clK" min="2" max="6" value="3" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>DBSCAN Epsilon (ε)</span><span class="mono" id="clEpsVal">28</span></div>
+          <input type="range" id="clEps" min="12" max="60" value="28" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>DBSCAN minPts</span><span class="mono" id="clMinPtsVal">4</span></div>
+          <input type="range" id="clMinPts" min="2" max="10" value="4" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="clStepKMeansBtn">Step K-Means</button>
+          <button class="btn" id="clRegenBtn">New Data</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card"><div class="k">K-Means Iter</div><div class="v" id="clKIter">0</div></div>
+          <div class="stat-card"><div class="k">WCSS Inertia</div><div class="v" id="clInertia">—</div></div>
+          <div class="stat-card"><div class="k">DBSCAN Noise</div><div class="v" id="clNoiseCount">0</div></div>
+        </div>
+      </aside>
+
+      <div class="canvas-stack">
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Left: K-Means Centroids &amp; Voronoi · Right: DBSCAN Density Clusters (Click to add point)</span>
+            <span class="mono" id="clPointCount">180 pts</span>
+          </div>
+          <canvas id="clCanvas" height="410"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>StatLab — Option 3 Term Project Overview</h3>
+    <p><strong>Track:</strong> Option 3 — Interactive Simulation Platform / Clone.</p>
+    <ul>
+      <li><strong>Module 01 (CLT):</strong> Simulates i.i.d. draws $X_1, \dots, X_n$ from preset or user-drawn densities and overlays $\mathcal{N}(\mu, \sigma^2/n)$.</li>
+      <li><strong>Module 02 (Gradient Descent):</strong> Numerically evaluates $
+abla f(w_1, w_2)$ via central differences and compares SGD, Momentum, RMSProp, and Adam.</li>
+      <li><strong>Module 03 (Clustering):</strong> Runs iterative Lloyd/K-Means updates side-by-side with DBSCAN core/border/noise classification.</li>
+    </ul>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn primary" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Tab & Theme & Modal
+  const tabs = document.querySelectorAll('.nav-tab');
+  const modules = document.querySelectorAll('.module');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      modules.forEach(m => m.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      resizeAllCanvases();
+      renderActive();
+    });
+  });
+
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', 'light');
+    renderActive();
+  });
+
+  const modal = document.getElementById('aboutModal');
+  document.getElementById('aboutBtn').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+  function prepCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = parseInt(canvas.getAttribute('height'), 10) || 240;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  // ================= MODULE 1: CLT =================
+  const cltDistSel = document.getElementById('cltDist');
+  const cltNSlider = document.getElementById('cltN');
+  const cltSpeedSlider = document.getElementById('cltSpeed');
+  const cltPopCanvas = document.getElementById('cltPopCanvas');
+  const cltSampCanvas = document.getElementById('cltSampCanvas');
+
+  let customBins = new Array(60).fill(0.5);
+  let sampleMeans = [];
+  let cltRunning = false;
+  let isDrawingPop = false;
+
+  function setPresetCustom(type) {
+    for (let i = 0; i < 60; i++) {
+      const x = i / 59;
+      if (type === 'uniform') customBins[i] = 0.5;
+      else if (type === 'skewed') customBins[i] = Math.exp(-3.2 * x);
+      else if (type === 'bimodal') customBins[i] = 0.85 * Math.exp(-((x - 0.25) ** 2) / 0.012) + 0.95 * Math.exp(-((x - 0.78) ** 2) / 0.015);
+      else if (type === 'normal') customBins[i] = Math.exp(-((x - 0.5) ** 2) / (2 * 0.15 * 0.15));
+    }
+  }
+  setPresetCustom('uniform');
+
+  function getPopStats() {
+    const sum = customBins.reduce((a, b) => a + b, 0) || 1;
+    const probs = customBins.map(v => v / sum);
+    let mean = 0;
+    for (let i = 0; i < probs.length; i++) mean += ((i + 0.5) / probs.length) * probs[i];
+    let variance = 0;
+    for (let i = 0; i < probs.length; i++) {
+      const x = (i + 0.5) / probs.length;
+      variance += ((x - mean) ** 2) * probs[i];
+    }
+    return { probs, mean, std: Math.sqrt(Math.max(1e-6, variance)) };
+  }
+
+  function drawOneSampleMean(n, probs) {
+    const cdf = [];
+    let acc = 0;
+    for (const p of probs) { acc += p; cdf.push(acc); }
+    cdf[cdf.length - 1] = 1;
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      const u = Math.random();
+      let idx = cdf.findIndex(v => u <= v);
+      if (idx < 0) idx = cdf.length - 1;
+      s += (idx + Math.random()) / cdf.length;
+    }
+    return s / n;
+  }
+
+  function renderCLT() {
+    const n = parseInt(cltNSlider.value, 10);
+    const { probs, mean: mu, std: sigma } = getPopStats();
+    const se = sigma / Math.sqrt(n);
+
+    document.getElementById('cltNVal').textContent = n;
+    document.getElementById('cltSpeedVal').textContent = cltSpeedSlider.value;
+    document.getElementById('cltCount').textContent = sampleMeans.length;
+    document.getElementById('cltPopMean').textContent = mu.toFixed(3);
+    document.getElementById('cltPopStdLabel').textContent = `σ = ${sigma.toFixed(3)}`;
+    document.getElementById('cltTheorySE').textContent = se.toFixed(3);
+
+    if (sampleMeans.length > 0) {
+      const avg = sampleMeans.reduce((a, b) => a + b, 0) / sampleMeans.length;
+      document.getElementById('cltSampMean').textContent = avg.toFixed(3);
+    } else {
+      document.getElementById('cltSampMean').textContent = '—';
+    }
+
+    // Pop Canvas
+    const pCtxObj = prepCanvas(cltPopCanvas);
+    const { ctx: pCtx, w: pw, h: ph } = pCtxObj;
+    pCtx.clearRect(0, 0, pw, ph);
+    const maxP = Math.max(...probs);
+    const barW = pw / probs.length;
+    for (let i = 0; i < probs.length; i++) {
+      const bh = (probs[i] / (maxP || 1)) * (ph - 28);
+      pCtx.fillStyle = cssVar('--accent-2');
+      pCtx.globalAlpha = 0.8;
+      pCtx.fillRect(i * barW + 1, ph - 14 - bh, Math.max(1, barW - 1.5), bh);
+    }
+    pCtx.globalAlpha = 1;
+
+    // Sample Canvas
+    const sCtxObj = prepCanvas(cltSampCanvas);
+    const { ctx: sCtx, w: sw, h: sh } = sCtxObj;
+    sCtx.clearRect(0, 0, sw, sh);
+
+    const bins = 40;
+    const hist = new Array(bins).fill(0);
+    for (const val of sampleMeans) {
+      const idx = Math.min(bins - 1, Math.max(0, Math.floor(val * bins)));
+      hist[idx]++;
+    }
+    const maxCount = Math.max(1, ...hist);
+    const sBarW = sw / bins;
+    for (let i = 0; i < bins; i++) {
+      const bh = (hist[i] / maxCount) * (sh - 34);
+      sCtx.fillStyle = cssVar('--accent');
+      sCtx.fillRect(i * sBarW + 1, sh - 18 - bh, Math.max(1, sBarW - 2), bh);
+    }
+
+    if (sampleMeans.length >= 2) {
+      // Overlay scaled normal curve
+      const binWidth = 1 / bins;
+      const expectedScale = sampleMeans.length * binWidth;
+      let peakExpected = 0;
+      for (let px = 0; px < sw; px += 3) {
+        const x = px / sw;
+        const pdf = (1 / (se * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((x - mu) / se) ** 2);
+        peakExpected = Math.max(peakExpected, pdf * expectedScale);
+      }
+      const scaleFactor = ((sh - 34) / maxCount) * (maxCount / Math.max(1e-6, peakExpected)) * 0.85;
+
+      sCtx.beginPath();
+      for (let px = 0; px <= sw; px += 2) {
+        const x = px / sw;
+        const pdf = (1 / (se * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((x - mu) / se) ** 2);
+        const y = sh - 18 - Math.min(sh - 36, pdf * expectedScale * scaleFactor);
+        if (px === 0) sCtx.moveTo(px, y);
+        else sCtx.lineTo(px, y);
+      }
+      sCtx.strokeStyle = cssVar('--warn');
+      sCtx.lineWidth = 2.5;
+      sCtx.stroke();
+    }
+  }
+
+  function paintPopAt(e) {
+    if (cltDistSel.value !== 'custom') return;
+    const rect = cltPopCanvas.getBoundingClientRect();
+    const xRatio = Math.min(0.999, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const yRatio = Math.min(1, Math.max(0.02, 1 - (e.clientY - rect.top) / rect.height));
+    const idx = Math.floor(xRatio * customBins.length);
+    customBins[idx] = yRatio * 2;
+    sampleMeans = [];
+    renderCLT();
+  }
+
+  cltPopCanvas.addEventListener('mousedown', e => { isDrawingPop = true; paintPopAt(e); });
+  window.addEventListener('mousemove', e => { if (isDrawingPop) paintPopAt(e); });
+  window.addEventListener('mouseup', () => { isDrawingPop = false; });
+
+  cltDistSel.addEventListener('change', () => {
+    if (cltDistSel.value !== 'custom') setPresetCustom(cltDistSel.value);
+    sampleMeans = [];
+    renderCLT();
+  });
+  cltNSlider.addEventListener('input', () => { sampleMeans = []; renderCLT(); });
+  cltSpeedSlider.addEventListener('input', renderCLT);
+
+  document.getElementById('cltPlayBtn').addEventListener('click', function() {
+    cltRunning = !cltRunning;
+    this.textContent = cltRunning ? 'Pause' : 'Run Sampling';
+  });
+  document.getElementById('cltStepBtn').addEventListener('click', () => {
+    const n = parseInt(cltNSlider.value, 10);
+    const { probs } = getPopStats();
+    sampleMeans.push(drawOneSampleMean(n, probs));
+    renderCLT();
+  });
+  document.getElementById('cltResetBtn').addEventListener('click', () => {
+    cltRunning = false;
+    document.getElementById('cltPlayBtn').textContent = 'Run Sampling';
+    sampleMeans = [];
+    renderCLT();
+  });
+
+  // ================= MODULE 2: GRADIENT DESCENT =================
+  const gdSurfaceSel = document.getElementById('gdSurface');
+  const gdLrSlider = document.getElementById('gdLr');
+  const gdMomSlider = document.getElementById('gdMom');
+  const gdContourCanvas = document.getElementById('gdContourCanvas');
+  const gdLossCanvas = document.getElementById('gdLossCanvas');
+
+  let gdStart = { x: 1.5, y: 1.5 };
+  let gdRunning = false;
+  let gdIter = 0;
+  let optimizers = [];
+
+  function lossFn(x, y, type) {
+    if (type === 'bowl') return 0.5 * (x * x + y * y);
+    if (type === 'ravine') return 0.15 * x * x + 2.5 * y * y;
+    if (type === 'rosenbrock') return (1 - x) ** 2 + 10 * (y - x * x) ** 2;
+    return ((x * x + y - 11) ** 2 + (x + y * y - 7) ** 2) * 0.02;
+  }
+
+  function gradFn(x, y, type) {
+    const eps = 1e-4;
+    const dx = (lossFn(x + eps, y, type) - lossFn(x - eps, y, type)) / (2 * eps);
+    const dy = (lossFn(x, y + eps, type) - lossFn(x, y - eps, type)) / (2 * eps);
+    return { dx, dy };
+  }
+
+  function initOptimizers() {
+    gdIter = 0;
+    const defs = [
+      { name: 'SGD', color: '#f87171', vx: 0, vy: 0, sx: 0, sy: 0, mx: 0, my: 0 },
+      { name: 'Momentum', color: '#fbbf24', vx: 0, vy: 0, sx: 0, sy: 0, mx: 0, my: 0 },
+      { name: 'RMSProp', color: '#a78bfa', vx: 0, vy: 0, sx: 0, sy: 0, mx: 0, my: 0 },
+      { name: 'Adam', color: '#34d399', vx: 0, vy: 0, sx: 0, sy: 0, mx: 0, my: 0 }
+    ];
+    const type = gdSurfaceSel.value;
+    optimizers = defs.map(d => ({
+      ...d,
+      x: gdStart.x,
+      y: gdStart.y,
+      path: [{ x: gdStart.x, y: gdStart.y }],
+      losses: [lossFn(gdStart.x, gdStart.y, type)]
+    }));
+    document.getElementById('gdStartCoord').textContent = `Start: (${gdStart.x.toFixed(2)}, ${gdStart.y.toFixed(2)})`;
+  }
+  initOptimizers();
+
+  function stepOptimizers() {
+    if (gdIter >= 250) { gdRunning = false; document.getElementById('gdRunBtn').textContent = 'Start Race'; return; }
+    gdIter++;
+    const lr = parseFloat(gdLrSlider.value);
+    const beta = parseFloat(gdMomSlider.value);
+    const type = gdSurfaceSel.value;
+    const eps = 1e-8;
+
+    for (const opt of optimizers) {
+      const { dx, dy } = gradFn(opt.x, opt.y, type);
+      const cx = Math.max(-6, Math.min(6, dx));
+      const cy = Math.max(-6, Math.min(6, dy));
+
+      if (opt.name === 'SGD') {
+        opt.x -= lr * cx;
+        opt.y -= lr * cy;
+      } else if (opt.name === 'Momentum') {
+        opt.vx = beta * opt.vx + lr * cx;
+        opt.vy = beta * opt.vy + lr * cy;
+        opt.x -= opt.vx;
+        opt.y -= opt.vy;
+      } else if (opt.name === 'RMSProp') {
+        opt.sx = 0.9 * opt.sx + 0.1 * cx * cx;
+        opt.sy = 0.9 * opt.sy + 0.1 * cy * cy;
+        opt.x -= (lr / (Math.sqrt(opt.sx) + eps)) * cx;
+        opt.y -= (lr / (Math.sqrt(opt.sy) + eps)) * cy;
+      } else if (opt.name === 'Adam') {
+        const b1 = 0.9, b2 = 0.999;
+        opt.mx = b1 * opt.mx + (1 - b1) * cx;
+        opt.my = b1 * opt.my + (1 - b1) * cy;
+        opt.sx = b2 * opt.sx + (1 - b2) * cx * cx;
+        opt.sy = b2 * opt.sy + (1 - b2) * cy * cy;
+        const mxh = opt.mx / (1 - b1 ** gdIter);
+        const myh = opt.my / (1 - b1 ** gdIter);
+        const sxh = opt.sx / (1 - b2 ** gdIter);
+        const syh = opt.sy / (1 - b2 ** gdIter);
+        opt.x -= lr * mxh / (Math.sqrt(sxh) + eps);
+        opt.y -= lr * myh / (Math.sqrt(syh) + eps);
+      }
+      opt.x = Math.max(-3, Math.min(3, opt.x));
+      opt.y = Math.max(-3, Math.min(3, opt.y));
+      opt.path.push({ x: opt.x, y: opt.y });
+      opt.losses.push(lossFn(opt.x, opt.y, type));
+    }
+  }
+
+  function toCanvasCoord(wx, wy, w, h) {
+    return {
+      px: ((wx + 3) / 6) * w,
+      py: ((3 - wy) / 6) * h
+    };
+  }
+
+  function renderGD() {
+    document.getElementById('gdLrVal').textContent = parseFloat(gdLrSlider.value).toFixed(3);
+    document.getElementById('gdMomVal').textContent = parseFloat(gdMomSlider.value).toFixed(2);
+    document.getElementById('gdIter').textContent = gdIter;
+
+    const sgd = optimizers.find(o => o.name === 'SGD');
+    const adam = optimizers.find(o => o.name === 'Adam');
+    document.getElementById('gdSgdLoss').textContent = sgd ? sgd.losses[sgd.losses.length - 1].toFixed(3) : '—';
+    document.getElementById('gdAdamLoss').textContent = adam ? adam.losses[adam.losses.length - 1].toFixed(3) : '—';
+
+    const { ctx, w, h } = prepCanvas(gdContourCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const type = gdSurfaceSel.value;
+
+    // Heatmap grid
+    const step = 6;
+    for (let gx = 0; gx < w; gx += step) {
+      for (let gy = 0; gy < h; gy += step) {
+        const wx = (gx / w) * 6 - 3;
+        const wy = 3 - (gy / h) * 6;
+        const val = Math.log1p(lossFn(wx, wy, type));
+        const norm = Math.min(1, val / 4.5);
+        ctx.fillStyle = `hsla(${210 + norm * 65}, 65%, ${18 + norm * 24}%, 0.75)`;
+        ctx.fillRect(gx, gy, step, step);
+      }
+    }
+
+    // Paths
+    for (const opt of optimizers) {
+      if (opt.path.length < 2) continue;
+      ctx.beginPath();
+      opt.path.forEach((pt, idx) => {
+        const { px, py } = toCanvasCoord(pt.x, pt.y, w, h);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = opt.color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      const last = opt.path[opt.path.length - 1];
+      const endC = toCanvasCoord(last.x, last.y, w, h);
+      ctx.beginPath();
+      ctx.arc(endC.px, endC.py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = opt.color;
+      ctx.fill();
+    }
+
+    // Loss curve canvas
+    const { ctx: lCtx, w: lw, h: lh } = prepCanvas(gdLossCanvas);
+    lCtx.clearRect(0, 0, lw, lh);
+    const maxLoss = Math.max(1, ...optimizers.flatMap(o => o.losses.map(v => Math.min(25, v))));
+    for (const opt of optimizers) {
+      if (opt.losses.length < 2) continue;
+      lCtx.beginPath();
+      opt.losses.forEach((v, idx) => {
+        const px = (idx / 250) * (lw - 20) + 10;
+        const py = lh - 12 - (Math.min(25, v) / maxLoss) * (lh - 24);
+        if (idx === 0) lCtx.moveTo(px, py);
+        else lCtx.lineTo(px, py);
+      });
+      lCtx.strokeStyle = opt.color;
+      lCtx.lineWidth = 2;
+      lCtx.stroke();
+    }
+  }
+
+  gdContourCanvas.addEventListener('click', e => {
+    const rect = gdContourCanvas.getBoundingClientRect();
+    const wx = ((e.clientX - rect.left) / rect.width) * 6 - 3;
+    const wy = 3 - ((e.clientY - rect.top) / rect.height) * 6;
+    gdStart = { x: Math.max(-2.8, Math.min(2.8, wx)), y: Math.max(-2.8, Math.min(2.8, wy)) };
+    initOptimizers();
+    renderGD();
+  });
+
+  gdSurfaceSel.addEventListener('change', () => { initOptimizers(); renderGD(); });
+  gdLrSlider.addEventListener('input', renderGD);
+  gdMomSlider.addEventListener('input', renderGD);
+  document.getElementById('gdRunBtn').addEventListener('click', function() {
+    gdRunning = !gdRunning;
+    this.textContent = gdRunning ? 'Pause' : 'Start Race';
+  });
+  document.getElementById('gdStepBtn').addEventListener('click', () => { stepOptimizers(); renderGD(); });
+  document.getElementById('gdResetBtn').addEventListener('click', () => {
+    gdRunning = false;
+    document.getElementById('gdRunBtn').textContent = 'Start Race';
+    initOptimizers();
+    renderGD();
+  });
+
+  // ================= MODULE 3: CLUSTERING =================
+  const clDatasetSel = document.getElementById('clDataset');
+  const clKSlider = document.getElementById('clK');
+  const clEpsSlider = document.getElementById('clEps');
+  const clMinPtsSlider = document.getElementById('clMinPts');
+  const clCanvas = document.getElementById('clCanvas');
+
+  let points = [];
+  let centroids = [];
+  let assignments = [];
+  let kIter = 0;
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function generateDataset(type) {
+    const pts = [];
+    if (type === 'blobs') {
+      const centers = [[0.28, 0.35], [0.72, 0.35], [0.5, 0.72]];
+      for (let i = 0; i < 180; i++) {
+        const c = centers[i % 3];
+        pts.push({ x: Math.min(0.95, Math.max(0.05, c[0] + randn() * 0.08)), y: Math.min(0.95, Math.max(0.05, c[1] + randn() * 0.08)) });
+      }
+    } else if (type === 'moons') {
+      for (let i = 0; i < 90; i++) {
+        const a = (i / 90) * Math.PI;
+        pts.push({ x: 0.45 + Math.cos(a) * 0.25 + randn() * 0.025, y: 0.55 - Math.sin(a) * 0.25 + randn() * 0.025 });
+        pts.push({ x: 0.65 - Math.cos(a) * 0.25 + randn() * 0.025, y: 0.45 + Math.sin(a) * 0.25 + randn() * 0.025 });
+      }
+    } else if (type === 'circles') {
+      for (let i = 0; i < 180; i++) {
+        const r = i < 60 ? 0.11 : 0.28;
+        const theta = Math.random() * Math.PI * 2;
+        pts.push({ x: 0.5 + Math.cos(theta) * r + randn() * 0.018, y: 0.5 + Math.sin(theta) * r + randn() * 0.018 });
+      }
+    } else {
+      for (let i = 0; i < 180; i++) {
+        const t = randn() * 0.14;
+        const base = i % 3;
+        pts.push({
+          x: Math.min(0.95, Math.max(0.05, 0.25 + base * 0.22 + t)),
+          y: Math.min(0.95, Math.max(0.05, 0.3 + base * 0.15 + t * 0.6))
+        });
+      }
+    }
+    return pts;
+  }
+
+  function initKMeans() {
+    const k = parseInt(clKSlider.value, 10);
+    kIter = 0;
+    centroids = [];
+    for (let i = 0; i < k; i++) {
+      const p = points[Math.floor((i / k) * points.length)] || { x: 0.5, y: 0.5 };
+      centroids.push({ x: p.x, y: p.y });
+    }
+    assignKMeans();
+  }
+
+  function assignKMeans() {
+    assignments = points.map(p => {
+      let best = 0, bestD = Infinity;
+      centroids.forEach((c, idx) => {
+        const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+        if (d < bestD) { bestD = d; best = idx; }
+      });
+      return best;
+    });
+  }
+
+  function stepKMeans() {
+    assignKMeans();
+    const k = centroids.length;
+    const sums = Array.from({ length: k }, () => ({ x: 0, y: 0, n: 0 }));
+    points.forEach((p, i) => {
+      const a = assignments[i];
+      sums[a].x += p.x;
+      sums[a].y += p.y;
+      sums[a].n++;
+    });
+    centroids = centroids.map((c, i) => sums[i].n > 0 ? { x: sums[i].x / sums[i].n, y: sums[i].y / sums[i].n } : c);
+    assignKMeans();
+    kIter++;
+  }
+
+  function runDBSCAN(halfW, h) {
+    const eps = parseFloat(clEpsSlider.value);
+    const minPts = parseInt(clMinPtsSlider.value, 10);
+    const pxPts = points.map(p => ({ x: p.x * halfW, y: p.y * h }));
+    const labels = new Array(pxPts.length).fill(-2); // -2 unvisited, -1 noise, >=0 cluster
+    let cid = 0;
+
+    function regionQuery(idx) {
+      const res = [];
+      for (let j = 0; j < pxPts.length; j++) {
+        const dx = pxPts[idx].x - pxPts[j].x;
+        const dy = pxPts[idx].y - pxPts[j].y;
+        if (dx * dx + dy * dy <= eps * eps) res.push(j);
+      }
+      return res;
+    }
+
+    for (let i = 0; i < pxPts.length; i++) {
+      if (labels[i] !== -2) continue;
+      const neighbors = regionQuery(i);
+      if (neighbors.length < minPts) {
+        labels[i] = -1;
+        continue;
+      }
+      labels[i] = cid;
+      const queue = [...neighbors];
+      let qi = 0;
+      while (qi < queue.length) {
+        const curr = queue[qi++];
+        if (labels[curr] === -1) labels[curr] = cid;
+        if (labels[curr] !== -2) continue;
+        labels[curr] = cid;
+        const n2 = regionQuery(curr);
+        if (n2.length >= minPts) {
+          for (const nb of n2) if (labels[nb] === -2) queue.push(nb);
+        }
+      }
+      cid++;
+    }
+    return labels;
+  }
+
+  const palette = ['#38bdf8', '#f472b6', '#34d399', '#fbbf24', '#a78bfa', '#fb923c'];
+
+  function renderClustering() {
+    document.getElementById('clKVal').textContent = clKSlider.value;
+    document.getElementById('clEpsVal').textContent = clEpsSlider.value;
+    document.getElementById('clMinPtsVal').textContent = clMinPtsSlider.value;
+    document.getElementById('clKIter').textContent = kIter;
+    document.getElementById('clPointCount').textContent = `${points.length} pts`;
+
+    let inertia = 0;
+    points.forEach((p, i) => {
+      const c = centroids[assignments[i]] || centroids[0];
+      if (c) inertia += ((p.x - c.x) ** 2 + (p.y - c.y) ** 2);
+    });
+    document.getElementById('clInertia').textContent = inertia.toFixed(2);
+
+    const { ctx, w, h } = prepCanvas(clCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const halfW = w / 2;
+
+    // Divider
+    ctx.strokeStyle = cssVar('--border');
+    ctx.beginPath();
+    ctx.moveTo(halfW, 0);
+    ctx.lineTo(halfW, h);
+    ctx.stroke();
+
+    // Left: K-Means
+    points.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x * halfW, p.y * h, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = palette[assignments[i] % palette.length];
+      ctx.fill();
+    });
+    centroids.forEach((c, idx) => {
+      const cx = c.x * halfW, cy = c.y * h;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = palette[idx % palette.length];
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    });
+
+    // Right: DBSCAN
+    const dbLabels = runDBSCAN(halfW, h);
+    const noiseCount = dbLabels.filter(l => l === -1).length;
+    document.getElementById('clNoiseCount').textContent = noiseCount;
+
+    points.forEach((p, i) => {
+      const lbl = dbLabels[i];
+      ctx.beginPath();
+      ctx.arc(halfW + p.x * halfW, p.y * h, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = lbl === -1 ? cssVar('--muted') : palette[lbl % palette.length];
+      ctx.fill();
+    });
+  }
+
+  clCanvas.addEventListener('click', e => {
+    const rect = clCanvas.getBoundingClientRect();
+    const halfW = rect.width / 2;
+    let relX = (e.clientX - rect.left) / halfW;
+    if (relX > 1) relX -= 1;
+    const relY = (e.clientY - rect.top) / rect.height;
+    points.push({ x: Math.min(0.98, Math.max(0.02, relX)), y: Math.min(0.98, Math.max(0.02, relY)) });
+    assignKMeans();
+    renderClustering();
+  });
+
+  clDatasetSel.addEventListener('change', () => { points = generateDataset(clDatasetSel.value); initKMeans(); renderClustering(); });
+  clKSlider.addEventListener('input', () => { initKMeans(); renderClustering(); });
+  clEpsSlider.addEventListener('input', renderClustering);
+  clMinPtsSlider.addEventListener('input', renderClustering);
+  document.getElementById('clStepKMeansBtn').addEventListener('click', () => { stepKMeans(); renderClustering(); });
+  document.getElementById('clRegenBtn').addEventListener('click', () => { points = generateDataset(clDatasetSel.value); initKMeans(); renderClustering(); });
+
+  function resizeAllCanvases() {
+    [cltPopCanvas, cltSampCanvas, gdContourCanvas, gdLossCanvas, clCanvas].forEach(prepCanvas);
+  }
+
+  function renderActive() {
+    const activeId = document.querySelector('.module.active')?.id;
+    if (activeId === 'clt') renderCLT();
+    else if (activeId === 'gd') renderGD();
+    else if (activeId === 'cluster') renderClustering();
+  }
+
+  // Main loop
+  function tick() {
+    if (cltRunning && document.getElementById('clt').classList.contains('active')) {
+      const n = parseInt(cltNSlider.value, 10);
+      const speed = parseInt(cltSpeedSlider.value, 10);
+      const { probs } = getPopStats();
+      for (let i = 0; i < speed; i++) sampleMeans.push(drawOneSampleMean(n, probs));
+      renderCLT();
+    }
+    if (gdRunning && document.getElementById('gd').classList.contains('active')) {
+      for (let i = 0; i < 3; i++) stepOptimizers();
+      renderGD();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  points = generateDataset('blobs');
+  initKMeans();
+  window.addEventListener('resize', () => { resizeAllCanvases(); renderActive(); });
+  resizeAllCanvases();
+  renderCLT();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
